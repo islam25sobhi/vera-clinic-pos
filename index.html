@@ -1451,7 +1451,9 @@
 
     function saveLocalState() {
       try {
-        localStorage.setItem("VERA_CLINIC_STATE_V1", JSON.stringify(appState));
+        const serialized = JSON.stringify(appState);
+        localStorage.setItem("VERA_CLINIC_STATE_V1", serialized);
+        localStorage.setItem("VERA_CLINIC_USERS_BACKUP", JSON.stringify(appState.users || []));
       } catch (e) {
         console.error(e);
       }
@@ -1460,18 +1462,41 @@
     function loadClinicLocationConfig() {
       try {
         const raw = localStorage.getItem("VERA_CLINIC_GEOFENCE");
+        const backupLink = localStorage.getItem("VERA_CLINIC_MAP_LINK") || "";
+        const backupLat = localStorage.getItem("VERA_CLINIC_LAT");
+        const backupLng = localStorage.getItem("VERA_CLINIC_LNG");
+        const backupRadius = localStorage.getItem("VERA_CLINIC_RADIUS");
+
         if (raw) {
           const parsed = JSON.parse(raw);
-          const latVal = typeof parsed.lat === "number" && !isNaN(parsed.lat) ? parsed.lat : null;
-          const lngVal = typeof parsed.lng === "number" && !isNaN(parsed.lng) ? parsed.lng : null;
+          const latFromParsed = (typeof parsed.lat === "number" && !isNaN(parsed.lat))
+            ? parsed.lat
+            : (backupLat !== null && backupLat !== "" && !isNaN(parseFloat(backupLat)) ? parseFloat(backupLat) : null);
+          const lngFromParsed = (typeof parsed.lng === "number" && !isNaN(parsed.lng))
+            ? parsed.lng
+            : (backupLng !== null && backupLng !== "" && !isNaN(parseFloat(backupLng)) ? parseFloat(backupLng) : null);
+          const radFromParsed = Number(parsed.radiusMeters) > 0
+            ? Number(parsed.radiusMeters)
+            : (Number(backupRadius) > 0 ? Number(backupRadius) : 75);
+
           return {
-            lat: latVal,
-            lng: lngVal,
-            radiusMeters: Number(parsed.radiusMeters) > 0 ? Number(parsed.radiusMeters) : 75,
-            mapLink: typeof parsed.mapLink === "string" ? parsed.mapLink : (localStorage.getItem("VERA_CLINIC_MAP_LINK") || ""),
+            lat: latFromParsed,
+            lng: lngFromParsed,
+            radiusMeters: radFromParsed,
+            mapLink: typeof parsed.mapLink === "string" && parsed.mapLink ? parsed.mapLink : backupLink,
             label: typeof parsed.label === "string" ? parsed.label : ""
           };
         }
+
+        const parsedLat = backupLat !== null && backupLat !== "" && !isNaN(parseFloat(backupLat)) ? parseFloat(backupLat) : null;
+        const parsedLng = backupLng !== null && backupLng !== "" && !isNaN(parseFloat(backupLng)) ? parseFloat(backupLng) : null;
+        return {
+          lat: parsedLat,
+          lng: parsedLng,
+          radiusMeters: Number(backupRadius) > 0 ? Number(backupRadius) : 75,
+          mapLink: backupLink,
+          label: ""
+        };
       } catch (e) {
         console.error(e);
       }
@@ -1487,10 +1512,17 @@
     function saveClinicLocationConfig() {
       try {
         localStorage.setItem("VERA_CLINIC_GEOFENCE", JSON.stringify(clinicLocationConfig));
+        if (clinicLocationConfig.lat !== null && clinicLocationConfig.lat !== undefined && !isNaN(clinicLocationConfig.lat)) {
+          localStorage.setItem("VERA_CLINIC_LAT", String(clinicLocationConfig.lat));
+        }
+        if (clinicLocationConfig.lng !== null && clinicLocationConfig.lng !== undefined && !isNaN(clinicLocationConfig.lng)) {
+          localStorage.setItem("VERA_CLINIC_LNG", String(clinicLocationConfig.lng));
+        }
+        if (clinicLocationConfig.radiusMeters) {
+          localStorage.setItem("VERA_CLINIC_RADIUS", String(clinicLocationConfig.radiusMeters));
+        }
         if (clinicLocationConfig.mapLink) {
           localStorage.setItem("VERA_CLINIC_MAP_LINK", clinicLocationConfig.mapLink);
-        } else {
-          localStorage.removeItem("VERA_CLINIC_MAP_LINK");
         }
       } catch (e) {
         console.error(e);
@@ -2697,16 +2729,32 @@
       const password = document.getElementById("new-user-password").value;
       const role = document.getElementById("new-user-role").value;
       const linkedDoctor = role === "doctor" ? (document.getElementById("new-user-linked-doctor").value || "") : "";
-      appState.users.push({
+
+      if (appState.users.some(u => String(u.username || "").trim().toLowerCase() === username)) {
+        showToast("اسم المستخدم هذا موجود بالفعل", "error");
+        return;
+      }
+
+      const newUser = {
         id: "U-" + Date.now(),
         name, username,
         passwordHash: await hashPassword(password),
         role, linkedDoctor, active: true
-      });
+      };
+      appState.users.push(newUser);
       saveLocalState();
+      await pushToGoogleSheets("createUser", {
+        id: newUser.id,
+        name: newUser.name,
+        username: newUser.username,
+        role: newUser.role,
+        linkedDoctor: newUser.linkedDoctor,
+        active: newUser.active
+      });
       renderUsersTable();
       document.getElementById("create-user-form").reset();
-      showToast(`تم إنشاء حساب ${username}`, "success");
+      toggleLinkedDoctorSelect();
+      showToast(`تم إنشاء وحفظ حساب ${username} بنجاح`, "success");
     }
 
     function renderUsersTable() {
@@ -2781,6 +2829,26 @@
     }
 
     window.addEventListener("DOMContentLoaded", () => {
+      appState = loadLocalState();
+      try {
+        const usersBackupRaw = localStorage.getItem("VERA_CLINIC_USERS_BACKUP");
+        if (usersBackupRaw) {
+          const backedUpUsers = JSON.parse(usersBackupRaw);
+          if (Array.isArray(backedUpUsers) && backedUpUsers.length > 0) {
+            const merged = [...appState.users];
+            backedUpUsers.forEach(bu => {
+              if (!bu || !bu.username) return;
+              const exists = merged.some(u => String(u.username || "").toLowerCase() === String(bu.username).toLowerCase());
+              if (!exists) merged.push(bu);
+            });
+            appState.users = merged;
+            saveLocalState();
+          }
+        }
+      } catch (e) {
+        console.error(e);
+      }
+      clinicLocationConfig = loadClinicLocationConfig();
       syncCustomDoctorsAndServices();
       populateSelectOptions();
       syncDirectClinicLocationInputs();
