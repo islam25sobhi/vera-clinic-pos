@@ -222,14 +222,14 @@
         </nav>
 
         <div class="pt-2 border-t border-slate-100 space-y-2">
-          <button onclick="openSettingsModal()" id="btn-sheets-settings" class="w-full px-3 py-2 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200 text-right flex items-center justify-between transition">
+          <button onclick="openSettingsModal()" id="btn-sheets-settings" data-roles="admin" class="hidden w-full px-3 py-2 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200 text-right flex items-center justify-between transition">
             <span class="flex items-center gap-2 text-[11px] font-bold text-slate-700">
               <span id="sync-dot" class="w-2 h-2 rounded-full bg-amber-500"></span>
               <span id="sync-status-text">ربط Google Sheets</span>
             </span>
             <span class="text-[10px] font-extrabold text-sky-600">إعداد</span>
           </button>
-          <button onclick="openChangePasswordModal()" id="btn-change-password" class="hidden w-full px-3 py-2 rounded-lg text-right text-[11px] font-bold text-slate-600 hover:bg-slate-50 transition">
+          <button onclick="openChangePasswordModal()" id="btn-change-password" data-roles="admin" class="hidden w-full px-3 py-2 rounded-lg text-right text-[11px] font-bold text-slate-600 hover:bg-slate-50 transition">
             تغيير كلمة المرور الخاصة بي
           </button>
         </div>
@@ -751,6 +751,7 @@
           <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <h3 class="text-base font-extrabold text-slate-900">جدول الحجوزات والمواعيد</h3>
+              <p class="text-[11px] text-slate-500 mt-0.5">اضغط على الحالة (في الانتظار / مؤكد) لتغييرها مباشرة، أو اضغط "تحويل لفاتورة" لعمل فاتورة كاملة بالبيانات</p>
             </div>
             <input type="text" id="book-search" oninput="renderBookingsTable()" placeholder="بحث باسم العميل أو الهاتف..." class="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs font-semibold focus:bg-white focus:border-sky-500 focus:outline-none" />
           </div>
@@ -763,7 +764,7 @@
                   <th class="py-3 px-4">رقم الهاتف</th>
                   <th class="py-3 px-4">الإجراء المطلوب</th>
                   <th class="py-3 px-4">الدكتور</th>
-                  <th class="py-3 px-4">الحالة</th>
+                  <th class="py-3 px-4">الحالة (اضغط للتبديل)</th>
                   <th class="py-3 px-4">ملاحظات</th>
                   <th class="py-3 px-4">إجراءات</th>
                 </tr>
@@ -1148,9 +1149,9 @@
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h3 class="text-base font-extrabold text-slate-900">بصمة الحضور باللوكيشن — موقع العيادة (Geofence)</h3>
-              <p class="text-xs text-slate-500">اضغط "التقاط موقعي الحالي كإحداثيات العيادة" وأنت داخل العيادة ثم احفظ النطاق بالمتر (مثلاً 50 أو 75 متر)</p>
+              <p class="text-xs text-slate-500">الصق أي لينك لوكيشن أو إحداثيات أو التقط موقعك الحالي ثم اضغط "حفظ اللوكيشن"</p>
             </div>
-            <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2">
               <button type="button" onclick="openGoogleMapsPickerModal()" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-extrabold shadow-sm transition">
                 اختيار العيادة على خرائط جوجل
               </button>
@@ -1165,11 +1166,11 @@
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
               <label class="block text-[11px] font-bold text-slate-600 mb-1">خط العرض (Latitude)</label>
-              <input type="number" step="any" id="direct-clinic-lat" dir="ltr" placeholder="30.044400" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold focus:bg-white focus:border-sky-600 focus:outline-none" />
+              <input type="number" step="any" id="direct-clinic-lat" dir="ltr" placeholder="مثال: 31.200100" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold focus:bg-white focus:border-sky-600 focus:outline-none" />
             </div>
             <div>
               <label class="block text-[11px] font-bold text-slate-600 mb-1">خط الطول (Longitude)</label>
-              <input type="number" step="any" id="direct-clinic-lng" dir="ltr" placeholder="31.235700" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold focus:bg-white focus:border-sky-600 focus:outline-none" />
+              <input type="number" step="any" id="direct-clinic-lng" dir="ltr" placeholder="مثال: 29.918700" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold focus:bg-white focus:border-sky-600 focus:outline-none" />
             </div>
             <div>
               <label class="block text-[11px] font-bold text-slate-600 mb-1">النطاق المسموح (متر)</label>
@@ -1188,30 +1189,31 @@
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
         <div>
           <h3 class="text-base font-extrabold text-slate-900">اختيار وتثبيت موقع العيادة على خرائط جوجل</h3>
-          <p class="text-xs text-slate-500">ابحث عن "Vera Clinic"، ثم الصق رابط المكان أو الإحداثيات (lat, lng) لتثبيتها فوراً</p>
+          <p class="text-xs text-slate-500">الصق أي لينك لوكيشن أو إحداثيات (lat, lng) واضغط حفظ ليتم تثبيته فوراً</p>
         </div>
         <button type="button" onclick="closeGoogleMapsPickerModal()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700 font-bold">✕</button>
       </div>
 
       <div class="flex flex-col sm:flex-row gap-2">
-        <input type="text" id="gmaps-search-query" value="Vera Clinic" placeholder="ابحث عن اسم العيادة أو المنطقة..." class="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs font-bold focus:bg-white focus:border-sky-600 focus:outline-none" />
+        <input type="text" id="gmaps-search-query" value="" onkeydown="if(event.key==='Enter'){event.preventDefault();updateEmbeddedGoogleMap();}" placeholder="اكتب اسم المكان أو العنوان..." class="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs font-bold focus:bg-white focus:border-sky-600 focus:outline-none" />
         <button type="button" onclick="updateEmbeddedGoogleMap()" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-extrabold">عرض على الخريطة</button>
-        <a id="gmaps-external-link" href="https://www.google.com/maps/search/?api=1&query=Vera+Clinic" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold text-center">فتح في Google Maps ↗</a>
+        <a id="gmaps-external-link" href="https://www.google.com/maps" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold text-center">فتح في Google Maps ↗</a>
       </div>
 
       <div class="rounded-2xl overflow-hidden border border-slate-200 bg-slate-100 h-64">
-        <iframe id="gmaps-embed-frame" src="https://maps.google.com/maps?q=Vera+Clinic&z=16&output=embed" class="w-full h-full border-0" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+        <iframe id="gmaps-embed-frame" src="https://maps.google.com/maps?q=Egypt&z=6&output=embed" class="w-full h-full border-0" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
       </div>
 
       <div class="space-y-2 pt-1">
         <label class="block text-xs font-extrabold text-slate-700">الصق لينك اللوكيشن أو الإحداثيات (lat, lng)</label>
         <div class="flex flex-col sm:flex-row gap-2">
-          <input type="text" id="gmaps-paste-coords" dir="ltr" placeholder="الصق لينك جوجل ماب أو الإحداثيات هنا..." class="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs font-bold focus:bg-white focus:border-emerald-600 focus:outline-none" />
-          <button type="button" onclick="applyGoogleMapsPinToClinic()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold">حفظ اللينك وتثبيت الموقع</button>
+          <input type="text" id="gmaps-paste-coords" dir="ltr" onkeydown="if(event.key==='Enter'){event.preventDefault();applyGoogleMapsPinToClinic();}" placeholder="الصق أي لينك جوجل ماب أو إحداثيات هنا..." class="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs font-bold focus:bg-white focus:border-emerald-600 focus:outline-none" />
+          <button type="button" id="btn-save-gmaps-pin" onclick="applyGoogleMapsPinToClinic()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm cursor-pointer">حفظ اللينك وتثبيت الموقع</button>
         </div>
+        <p id="gmaps-modal-feedback" class="text-xs font-bold text-slate-600"></p>
         <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px] text-slate-500">
-          <span>تقدر تلصق أي لينك لوكيشن أو إحداثيات وتدوس حفظ وتثبيت الموقع فوراً.</span>
-          <button type="button" onclick="useCurrentMapViewCoordinates()" class="text-sky-700 hover:underline font-extrabold">تثبيت إحداثيات الموقع الحالي للخريطة</button>
+          <span>يقبل أي لينك لوكيشن أو إحداثيات فوراً.</span>
+          <button type="button" onclick="useCurrentMapViewCoordinates()" class="text-sky-700 hover:underline font-extrabold">التقاط إحداثيات موقعي الحالي للعيادة</button>
         </div>
       </div>
     </div>
@@ -1232,41 +1234,6 @@
         <div class="flex gap-2">
           <input type="url" id="apps-script-url-input" dir="ltr" placeholder="https://script.google.com/macros/s/.../exec" class="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs font-bold focus:bg-white focus:border-sky-600 focus:outline-none" />
           <button type="button" onclick="saveAppsScriptUrl()" class="px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-extrabold">حفظ ومزامنة</button>
-          <button type="button" onclick="syncFromGoogleSheets(true)" title="تحديث من الشيت الآن" class="px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold flex items-center gap-1">
-            <span id="refresh-icon">↻</span>
-          </button>
-        </div>
-
-        <div class="pt-3 border-t border-slate-100 space-y-2.5">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <label class="block text-xs font-extrabold text-slate-800">إعداد لوكيشن العيادة للبصمة الجغرافية (Geofence)</label>
-            <button type="button" onclick="detectCurrentClinicLocation()" class="px-3 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-[11px] font-extrabold transition">
-              التقاط موقعي الحالي كإحداثيات العيادة
-            </button>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-            <div>
-              <span class="block text-[11px] font-bold text-slate-500 mb-1">خط العرض (Latitude)</span>
-              <input type="number" step="any" id="clinic-lat-input" dir="ltr" placeholder="30.0444" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold focus:bg-white focus:border-sky-600 focus:outline-none" />
-            </div>
-            <div>
-              <span class="block text-[11px] font-bold text-slate-500 mb-1">خط الطول (Longitude)</span>
-              <input type="number" step="any" id="clinic-lng-input" dir="ltr" placeholder="31.2357" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold focus:bg-white focus:border-sky-600 focus:outline-none" />
-            </div>
-            <div>
-              <span class="block text-[11px] font-bold text-slate-500 mb-1">النطاق المسموح (متر)</span>
-              <input type="number" min="10" max="5000" step="5" id="clinic-radius-input" dir="ltr" placeholder="75" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold focus:bg-white focus:border-sky-600 focus:outline-none" />
-            </div>
-          </div>
-          <p class="text-[11px] text-slate-500">مثال: لو النطاق 75 متر، سيتم قبول حضور/انصراف الدكتورة فقط إذا كانت على مسافة ≤ 75 متر من العيادة.</p>
-        </div>
-
-        <div class="pt-2">
-          <div class="flex items-center justify-between mb-1.5">
-            <span class="text-xs font-extrabold text-slate-700">كود Apps Script (ضعه في Extensions &gt; Apps Script داخل الشيت):</span>
-            <button type="button" onclick="copyAppsScriptCode()" class="px-3 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 text-xs font-extrabold">نسخ الكود</button>
-          </div>
-          <textarea id="apps-script-code-box" rows="8" readonly dir="ltr" class="w-full rounded-xl border border-slate-200 bg-slate-900 text-emerald-300 p-3 text-[11px] font-mono focus:outline-none"></textarea>
         </div>
       </div>
     </div>
@@ -1448,68 +1415,18 @@
       active: true
     };
 
-    const DEFAULT_STATE = {
-      sessions: [
-        {
-          id: "S-1",
-          date: getTodayISO(),
-          client: "عميل مسجل بالشيت",
-          phone: "01000000000",
-          doctor: "د/عبد الله خلف",
-          service: "Full Back(للرجال)",
-          qty: 1,
-          price: 900,
-          subtotal: 900,
-          discount: 0,
-          net: 900,
-          rate: 0.20,
-          commission: 180,
-          payment: "كاش",
-          notes: "",
-          cancelled: false
-        }
-      ],
-      attendance: [],
-      bookings: [
-        {
-          id: "B-1",
-          date: addDaysISO(1),
-          time: "18:00",
-          client: "سارة أحمد",
-          phone: "01012345678",
-          service: "Full Body",
-          doctor: "د/الاء نجم",
-          status: "مؤكد",
-          notes: "جلسة أولى"
-        },
-        {
-          id: "B-2",
-          date: addDaysISO(2),
-          time: "19:30",
-          client: "محمد علي",
-          phone: "01198765432",
-          service: "تحديد دقن",
-          doctor: "د/اسراء منير",
-          status: "في الانتظار",
-          notes: "متابعة الحجز قبل الموعد"
-        }
-      ],
-      expenses: [],
-      shiftClosings: [],
-      customDoctors: [],
-      customServices: [],
-      users: [{ ...INITIAL_ADMIN_SEED }]
-    };
-
     function loadLocalState() {
       try {
         const raw = localStorage.getItem("VERA_CLINIC_STATE_V1");
         if (raw) {
           const parsed = JSON.parse(raw);
+          const cleanedBookings = Array.isArray(parsed.bookings)
+            ? parsed.bookings.filter(b => !(b && (b.id === "B-1" || b.id === "B-2") && (b.client === "سارة أحمد" || b.client === "محمد علي")))
+            : [];
           return {
-            sessions: Array.isArray(parsed.sessions) ? parsed.sessions : [...DEFAULT_STATE.sessions],
+            sessions: Array.isArray(parsed.sessions) ? parsed.sessions : [],
             attendance: Array.isArray(parsed.attendance) ? parsed.attendance : [],
-            bookings: Array.isArray(parsed.bookings) ? parsed.bookings : [...DEFAULT_STATE.bookings],
+            bookings: cleanedBookings,
             expenses: Array.isArray(parsed.expenses) ? parsed.expenses : [],
             shiftClosings: Array.isArray(parsed.shiftClosings) ? parsed.shiftClosings : [],
             customDoctors: Array.isArray(parsed.customDoctors) ? parsed.customDoctors : [],
@@ -1521,9 +1438,9 @@
         console.error(e);
       }
       return {
-        sessions: [...DEFAULT_STATE.sessions],
+        sessions: [],
         attendance: [],
-        bookings: [...DEFAULT_STATE.bookings],
+        bookings: [],
         expenses: [],
         shiftClosings: [],
         customDoctors: [],
@@ -1540,14 +1457,432 @@
       }
     }
 
+    function loadClinicLocationConfig() {
+      try {
+        const raw = localStorage.getItem("VERA_CLINIC_GEOFENCE");
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          const latVal = typeof parsed.lat === "number" && !isNaN(parsed.lat) ? parsed.lat : null;
+          const lngVal = typeof parsed.lng === "number" && !isNaN(parsed.lng) ? parsed.lng : null;
+          return {
+            lat: latVal,
+            lng: lngVal,
+            radiusMeters: Number(parsed.radiusMeters) > 0 ? Number(parsed.radiusMeters) : 75,
+            mapLink: typeof parsed.mapLink === "string" ? parsed.mapLink : (localStorage.getItem("VERA_CLINIC_MAP_LINK") || ""),
+            label: typeof parsed.label === "string" ? parsed.label : ""
+          };
+        }
+      } catch (e) {
+        console.error(e);
+      }
+      return {
+        lat: null,
+        lng: null,
+        radiusMeters: 75,
+        mapLink: localStorage.getItem("VERA_CLINIC_MAP_LINK") || "",
+        label: ""
+      };
+    }
+
+    function saveClinicLocationConfig() {
+      try {
+        localStorage.setItem("VERA_CLINIC_GEOFENCE", JSON.stringify(clinicLocationConfig));
+        if (clinicLocationConfig.mapLink) {
+          localStorage.setItem("VERA_CLINIC_MAP_LINK", clinicLocationConfig.mapLink);
+        } else {
+          localStorage.removeItem("VERA_CLINIC_MAP_LINK");
+        }
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
     let appState = loadLocalState();
     let currentUser = null;
     let appsScriptUrl = localStorage.getItem("VERA_APPS_SCRIPT_URL") || "";
+    let clinicLocationConfig = loadClinicLocationConfig();
     let currentBookingFilter = "all";
     let onlyTodaySessions = false;
 
     function isActiveSession(s) {
       return s && s.cancelled !== true;
+    }
+
+    function calculateDistanceMeters(lat1, lon1, lat2, lon2) {
+      const toRad = deg => (deg * Math.PI) / 180;
+      const R = 6371000;
+      const dLat = toRad(lat2 - lat1);
+      const dLon = toRad(lon2 - lon1);
+      const a =
+        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+        Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
+        Math.sin(dLon / 2) * Math.sin(dLon / 2);
+      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      return Math.round(R * c);
+    }
+
+    function getCurrentDevicePosition() {
+      return new Promise((resolve, reject) => {
+        if (!navigator.geolocation) {
+          reject(new Error("المتصفح أو الجهاز لا يدعم تحديد الموقع الجغرافي (GPS)"));
+          return;
+        }
+        navigator.geolocation.getCurrentPosition(
+          pos => resolve(pos.coords),
+          err => {
+            if (err.code === 1) {
+              reject(new Error("تم رفض إذن الوصول للموقع — يرجى السماح باللوكيشن من المتصفح"));
+            } else if (err.code === 2) {
+              reject(new Error("تعذر تحديد الموقع الحالي — تأكد من تفعيل GPS في الجهاز"));
+            } else {
+              reject(new Error("انتهت مهلة تحديد الموقع — حاول مرة أخرى"));
+            }
+          },
+          { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }
+        );
+      });
+    }
+
+    function syncDirectClinicLocationInputs() {
+      const latEl = document.getElementById("direct-clinic-lat");
+      const lngEl = document.getElementById("direct-clinic-lng");
+      const radEl = document.getElementById("direct-clinic-radius");
+      const summaryEl = document.getElementById("direct-clinic-geo-summary");
+
+      const hasCoords = clinicLocationConfig.lat !== null && clinicLocationConfig.lng !== null;
+      if (latEl) latEl.value = hasCoords ? clinicLocationConfig.lat : "";
+      if (lngEl) lngEl.value = hasCoords ? clinicLocationConfig.lng : "";
+      if (radEl) radEl.value = clinicLocationConfig.radiusMeters || 75;
+
+      if (summaryEl) {
+        if (hasCoords) {
+          const extraLabel = clinicLocationConfig.label ? ` (${clinicLocationConfig.label})` : "";
+          summaryEl.textContent = `الموقع المثبت حالياً${extraLabel}: (${clinicLocationConfig.lat}, ${clinicLocationConfig.lng}) — النطاق المسموح: ${clinicLocationConfig.radiusMeters || 75} متر`;
+        } else if (clinicLocationConfig.mapLink) {
+          summaryEl.textContent = `تم حفظ لينك اللوكيشن (${clinicLocationConfig.mapLink}) — النطاق: ${clinicLocationConfig.radiusMeters || 75} متر`;
+        } else {
+          summaryEl.textContent = "لم يتم تثبيت موقع بعد — الصق أي لينك أو إحداثيات أو التقط موقعك الحالي.";
+        }
+      }
+    }
+
+    function saveDirectClinicLocation() {
+      const latRaw = (document.getElementById("direct-clinic-lat")?.value || "").trim();
+      const lngRaw = (document.getElementById("direct-clinic-lng")?.value || "").trim();
+      const radiusRaw = parseFloat(document.getElementById("direct-clinic-radius")?.value);
+
+      if ((latRaw && !lngRaw) || (!latRaw && lngRaw)) {
+        showToast("يرجى إدخال خط العرض وخط الطول معاً", "error");
+        return;
+      }
+
+      const parsedLat = latRaw !== "" ? parseFloat(latRaw) : null;
+      const parsedLng = lngRaw !== "" ? parseFloat(lngRaw) : null;
+
+      if ((parsedLat !== null && (isNaN(parsedLat) || Math.abs(parsedLat) > 90)) ||
+          (parsedLng !== null && (isNaN(parsedLng) || Math.abs(parsedLng) > 180))) {
+        showToast("إحداثيات غير صالحة", "error");
+        return;
+      }
+
+      clinicLocationConfig = {
+        ...clinicLocationConfig,
+        lat: parsedLat,
+        lng: parsedLng,
+        radiusMeters: radiusRaw > 0 ? radiusRaw : 75,
+        mapLink: (parsedLat !== null && parsedLng !== null) ? `https://www.google.com/maps?q=${parsedLat},${parsedLng}` : (clinicLocationConfig.mapLink || "")
+      };
+      saveClinicLocationConfig();
+      syncDirectClinicLocationInputs();
+      showToast("تم حفظ اللوكيشن بنجاح!", "success");
+    }
+
+    async function detectCurrentClinicLocationDirect() {
+      try {
+        showToast("جاري التقاط موقعك الحالي...", "success");
+        const coords = await getCurrentDevicePosition();
+        const lat = Number(coords.latitude.toFixed(6));
+        const lng = Number(coords.longitude.toFixed(6));
+        const radiusRaw = parseFloat(document.getElementById("direct-clinic-radius")?.value);
+
+        clinicLocationConfig = {
+          lat,
+          lng,
+          radiusMeters: radiusRaw > 0 ? radiusRaw : (clinicLocationConfig.radiusMeters || 75),
+          mapLink: `https://www.google.com/maps?q=${lat},${lng}`,
+          label: "الموقع الحالي"
+        };
+        saveClinicLocationConfig();
+        syncDirectClinicLocationInputs();
+        showToast(`تم تثبيت موقعك الحالي (${lat}, ${lng}) بنجاح!`, "success");
+      } catch (err) {
+        showToast(err.message || "تعذر التقاط الموقع الحالي", "error");
+      }
+    }
+
+    function openGoogleMapsPickerModal() {
+      const qInput = document.getElementById("gmaps-search-query");
+      const pasteInput = document.getElementById("gmaps-paste-coords");
+      const fbEl = document.getElementById("gmaps-modal-feedback");
+
+      if (qInput) {
+        qInput.value = (clinicLocationConfig.lat !== null && clinicLocationConfig.lng !== null)
+          ? `${clinicLocationConfig.lat}, ${clinicLocationConfig.lng}`
+          : "";
+      }
+      if (pasteInput) {
+        pasteInput.value = clinicLocationConfig.mapLink || ((clinicLocationConfig.lat !== null && clinicLocationConfig.lng !== null)
+          ? `${clinicLocationConfig.lat}, ${clinicLocationConfig.lng}`
+          : "");
+      }
+      if (fbEl) fbEl.textContent = "";
+      updateEmbeddedGoogleMap();
+      document.getElementById("gmaps-picker-modal")?.classList.remove("hidden");
+    }
+
+    function closeGoogleMapsPickerModal() {
+      document.getElementById("gmaps-picker-modal")?.classList.add("hidden");
+    }
+
+    function normalizeNumericString(str) {
+      return String(str || "")
+        .replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d))
+        .replace(/[۰-۹]/g, d => "۰۱۲۳۴۵٦٧٨٩".indexOf(d));
+    }
+
+    function extractCoordsFromText(raw) {
+      const text = decodeURIComponent(normalizeNumericString(raw || "").trim());
+      if (!text) return null;
+
+      const dataParamMatch = text.match(/!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)/);
+      if (dataParamMatch) {
+        return { lat: parseFloat(dataParamMatch[1]), lng: parseFloat(dataParamMatch[2]) };
+      }
+
+      const atMatch = text.match(/@(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)/);
+      if (atMatch) {
+        return { lat: parseFloat(atMatch[1]), lng: parseFloat(atMatch[2]) };
+      }
+
+      const paramMatch = text.match(/[?&](?:q|ll|center|destination|query|sll)=(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)/);
+      if (paramMatch) {
+        return { lat: parseFloat(paramMatch[1]), lng: parseFloat(paramMatch[2]) };
+      }
+
+      const pairMatch = text.match(/(-?\d+(?:\.\d+)?)\s*[,،/]\s*(-?\d+(?:\.\d+)?)/);
+      if (pairMatch) {
+        return { lat: parseFloat(pairMatch[1]), lng: parseFloat(pairMatch[2]) };
+      }
+
+      return null;
+    }
+
+    function updateEmbeddedGoogleMap() {
+      const qInput = document.getElementById("gmaps-search-query");
+      const fbEl = document.getElementById("gmaps-modal-feedback");
+      const rawQ = (qInput?.value || "").trim();
+      const frame = document.getElementById("gmaps-embed-frame");
+      const link = document.getElementById("gmaps-external-link");
+
+      if (!rawQ) {
+        if (frame) frame.src = "https://maps.google.com/maps?q=Egypt&z=6&output=embed";
+        if (link) link.href = "https://www.google.com/maps";
+        return;
+      }
+
+      const coords = extractCoordsFromText(rawQ);
+      if (coords && !isNaN(coords.lat) && !isNaN(coords.lng) && Math.abs(coords.lat) <= 90 && Math.abs(coords.lng) <= 180) {
+        if (frame) frame.src = `https://maps.google.com/maps?q=${coords.lat},${coords.lng}&z=17&output=embed`;
+        if (link) link.href = `https://www.google.com/maps/search/?api=1&query=${coords.lat},${coords.lng}`;
+        if (fbEl) {
+          fbEl.textContent = `تم عرض الإحداثيات (${coords.lat}, ${coords.lng}) — اضغط "حفظ اللينك وتثبيت الموقع" لتثبيتها.`;
+          fbEl.className = "text-xs font-bold text-sky-700";
+        }
+        return;
+      }
+
+      const encoded = encodeURIComponent(rawQ);
+      if (frame) frame.src = `https://maps.google.com/maps?q=${encoded}&z=16&output=embed`;
+      if (link) link.href = `https://www.google.com/maps/search/?api=1&query=${encoded}`;
+      if (fbEl) {
+        fbEl.textContent = `تم البحث عن "${rawQ}" — يمكنك لصق أي لينك أو إحداثيات والضغط على حفظ.`;
+        fbEl.className = "text-xs font-bold text-slate-600";
+      }
+    }
+
+    function lockClinicCoordinates(lat, lng, mapLinkVal = "", labelVal = "") {
+      if (typeof lat !== "number" || typeof lng !== "number" || isNaN(lat) || isNaN(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) {
+        showToast("إحداثيات غير صالحة", "error");
+        return false;
+      }
+      const cleanLat = Number(lat.toFixed(6));
+      const cleanLng = Number(lng.toFixed(6));
+      const radiusInputVal = parseFloat(document.getElementById("direct-clinic-radius")?.value);
+
+      clinicLocationConfig = {
+        lat: cleanLat,
+        lng: cleanLng,
+        radiusMeters: radiusInputVal > 0 ? radiusInputVal : (clinicLocationConfig.radiusMeters || 75),
+        mapLink: mapLinkVal || `https://www.google.com/maps?q=${cleanLat},${cleanLng}`,
+        label: labelVal || ""
+      };
+      saveClinicLocationConfig();
+      syncDirectClinicLocationInputs();
+      closeGoogleMapsPickerModal();
+      showToast(`تم تثبيت اللوكيشن (${cleanLat}, ${cleanLng}) بنجاح!`, "success");
+      return true;
+    }
+
+    async function useCurrentMapViewCoordinates() {
+      const fbEl = document.getElementById("gmaps-modal-feedback");
+      try {
+        if (fbEl) {
+          fbEl.textContent = "جاري التقاط موقعك الحالي...";
+          fbEl.className = "text-xs font-bold text-sky-700";
+        }
+        const coords = await getCurrentDevicePosition();
+        const lat = Number(coords.latitude.toFixed(6));
+        const lng = Number(coords.longitude.toFixed(6));
+        const pasteInput = document.getElementById("gmaps-paste-coords");
+        const qInput = document.getElementById("gmaps-search-query");
+        if (pasteInput) pasteInput.value = `${lat}, ${lng}`;
+        if (qInput) qInput.value = `${lat}, ${lng}`;
+        updateEmbeddedGoogleMap();
+        lockClinicCoordinates(lat, lng, `https://www.google.com/maps?q=${lat},${lng}`, "الموقع الحالي");
+      } catch (err) {
+        if (fbEl) {
+          fbEl.textContent = err.message || "تعذر التقاط الموقع الحالي";
+          fbEl.className = "text-xs font-extrabold text-rose-600";
+        }
+        showToast(err.message || "تعذر التقاط الموقع الحالي", "error");
+      }
+    }
+
+    async function applyGoogleMapsPinToClinic() {
+      const rawPaste = (document.getElementById("gmaps-paste-coords")?.value || "").trim();
+      const rawQuery = (document.getElementById("gmaps-search-query")?.value || "").trim();
+
+      const coordsFromPaste = extractCoordsFromText(rawPaste);
+      if (coordsFromPaste && !isNaN(coordsFromPaste.lat) && !isNaN(coordsFromPaste.lng) && Math.abs(coordsFromPaste.lat) <= 90 && Math.abs(coordsFromPaste.lng) <= 180) {
+        lockClinicCoordinates(coordsFromPaste.lat, coordsFromPaste.lng, rawPaste, rawQuery);
+        return;
+      }
+
+      const coordsFromQuery = extractCoordsFromText(rawQuery);
+      if (coordsFromQuery && !isNaN(coordsFromQuery.lat) && !isNaN(coordsFromQuery.lng) && Math.abs(coordsFromQuery.lat) <= 90 && Math.abs(coordsFromQuery.lng) <= 180) {
+        lockClinicCoordinates(coordsFromQuery.lat, coordsFromQuery.lng, rawPaste || `https://www.google.com/maps?q=${coordsFromQuery.lat},${coordsFromQuery.lng}`, rawQuery);
+        return;
+      }
+
+      const acceptedValue = rawPaste || rawQuery;
+      if (acceptedValue) {
+        const radiusInputVal = parseFloat(document.getElementById("direct-clinic-radius")?.value);
+        clinicLocationConfig = {
+          ...clinicLocationConfig,
+          radiusMeters: radiusInputVal > 0 ? radiusInputVal : (clinicLocationConfig.radiusMeters || 75),
+          mapLink: acceptedValue,
+          label: rawQuery || "لينك محفوظ"
+        };
+        saveClinicLocationConfig();
+        syncDirectClinicLocationInputs();
+        closeGoogleMapsPickerModal();
+        showToast("تم حفظ اللينك وتثبيت الموقع بنجاح!", "success");
+        return;
+      }
+
+      showToast("الصق اللينك أو الإحداثيات أولاً", "error");
+    }
+
+    async function handleDoctorGeoAttendance(mode) {
+      if (!currentUser || currentUser.role !== "doctor") {
+        showToast("هذه الميزة مخصصة لحسابات الأطباء", "error");
+        return;
+      }
+      const docName = currentUser.linkedDoctor || currentUser.name;
+      const feedbackEl = document.getElementById("doc-geo-feedback");
+
+      if (clinicLocationConfig.lat === null || clinicLocationConfig.lng === null) {
+        if (feedbackEl) {
+          feedbackEl.textContent = "يرجى من الإدارة تثبيت إحداثيات العيادة لحساب المسافة بدقة.";
+          feedbackEl.className = "text-xs font-bold text-amber-700 mt-2";
+        }
+        showToast("يرجى تثبيت إحداثيات العيادة أولاً", "error");
+        return;
+      }
+
+      try {
+        if (feedbackEl) {
+          feedbackEl.textContent = "جاري التحقق من موقعك الحالي مقارنة بنطاق العيادة...";
+          feedbackEl.className = "text-xs font-bold text-sky-700 mt-2";
+        }
+        const coords = await getCurrentDevicePosition();
+        const distance = calculateDistanceMeters(
+          coords.latitude,
+          coords.longitude,
+          clinicLocationConfig.lat,
+          clinicLocationConfig.lng
+        );
+        const allowedRadius = Number(clinicLocationConfig.radiusMeters) || 75;
+
+        if (distance > allowedRadius) {
+          if (feedbackEl) {
+            feedbackEl.textContent = `أنت على بُعد ${distance} متر من العيادة — الحد المسموح هو ${allowedRadius} متر فقط. لم يتم تسجيل البصمة.`;
+            feedbackEl.className = "text-xs font-extrabold text-rose-600 mt-2";
+          }
+          showToast(`أنت خارج نطاق العيادة (${distance}م من أصل ${allowedRadius}م)`, "error");
+          return;
+        }
+
+        const today = getTodayISO();
+        const nowTime = getCurrentHHMM();
+
+        if (mode === "in") {
+          const rec = {
+            id: "A-" + Date.now(),
+            date: today,
+            day: ARABIC_DAYS[new Date().getDay()],
+            doctor: docName,
+            inTime: nowTime,
+            outTime: "",
+            hours: 0,
+            status: "متواجد بالعيادة"
+          };
+          appState.attendance.unshift(rec);
+          saveLocalState();
+          renderAttendance();
+          renderDoctorPortal();
+          await pushToGoogleSheets("checkIn", rec);
+          if (feedbackEl) {
+            feedbackEl.textContent = `تم تأكيد حضورك بنجاح الساعة ${nowTime} (المسافة من العيادة: ${distance} متر ضمن نطاق ${allowedRadius}م).`;
+            feedbackEl.className = "text-xs font-extrabold text-emerald-700 mt-2";
+          }
+          showToast(`تم تأكيد حضور ${docName} باللوكيشن!`, "success");
+        } else {
+          const openShift = appState.attendance.find(a => a.doctor === docName && !a.outTime);
+          if (!openShift) {
+            showToast("لا يوجد تسجيل حضور مفتوح حالياً لتسجيل الانصراف", "error");
+            return;
+          }
+          openShift.outTime = nowTime;
+          openShift.hours = computeShiftHours(openShift.inTime, nowTime);
+          openShift.status = "تم الانصراف";
+          saveLocalState();
+          renderAttendance();
+          renderDoctorPortal();
+          await pushToGoogleSheets("checkOut", { doctor: docName, outTime: nowTime, hours: openShift.hours });
+          if (feedbackEl) {
+            feedbackEl.textContent = `تم تأكيد انصرافك الساعة ${nowTime} — مدة الوردية ${openShift.hours} ساعة (المسافة: ${distance} متر).`;
+            feedbackEl.className = "text-xs font-extrabold text-emerald-700 mt-2";
+          }
+          showToast(`تم تسجيل انصراف ${docName} بنجاح!`, "success");
+        }
+      } catch (err) {
+        if (feedbackEl) {
+          feedbackEl.textContent = err.message || "تعذر التحقق من الموقع الجغرافي";
+          feedbackEl.className = "text-xs font-extrabold text-rose-600 mt-2";
+        }
+        showToast(err.message || "تعذر التحقق من الموقع", "error");
+      }
     }
 
     function syncCustomDoctorsAndServices() {
@@ -1647,9 +1982,9 @@
       document.getElementById("th-session-comm")?.classList.toggle("hidden", !canSeeDoctorComm);
       document.getElementById("prev-comm-wrapper")?.classList.toggle("hidden", !canSeeDoctorComm);
 
-      document.querySelectorAll(".tab-btn").forEach(btn => {
-        const allowed = (btn.getAttribute("data-roles") || "").split(",").map(r => r.trim());
-        btn.classList.toggle("hidden", !allowed.includes(user.role));
+      document.querySelectorAll(".tab-btn, [data-roles]").forEach(el => {
+        const allowed = (el.getAttribute("data-roles") || "").split(",").map(r => r.trim()).filter(Boolean);
+        el.classList.toggle("hidden", !allowed.includes(user.role));
       });
 
       const defaultTab = user.role === "doctor" ? "doctor-portal" : (user.role === "receptionist" ? "sessions" : "dashboard");
@@ -1953,6 +2288,8 @@
       const toStr = document.getElementById("dash-date-to")?.value || "";
       const sessionsInRange = appState.sessions.filter(s => isActiveSession(s) && isDateInRange(s.date, fromStr, toStr));
       const expensesInRange = appState.expenses.filter(e => isDateInRange(e.date, fromStr, toStr));
+      const attInRange = appState.attendance.filter(a => isDateInRange(a.date, fromStr, toStr));
+
       const totalRevenue = sessionsInRange.reduce((acc, s) => acc + (Number(s.net) || 0), 0);
       const totalCommissions = sessionsInRange.reduce((acc, s) => acc + (Number(s.commission) || 0), 0);
       const totalExpenses = expensesInRange.reduce((acc, e) => acc + (Number(e.amount) || 0), 0);
@@ -1973,18 +2310,21 @@
       if (docTbody) {
         docTbody.innerHTML = DOCTORS.map((docName, idx) => {
           const docSess = sessionsInRange.filter(s => s.doctor === docName);
+          const docAtt = attInRange.filter(a => a.doctor === docName);
           const sRev = docSess.reduce((acc, s) => acc + (Number(s.net) || 0), 0);
           const sComm = docSess.reduce((acc, s) => acc + (Number(s.commission) || 0), 0);
+          const attDays = new Set(docAtt.map(a => a.date).filter(Boolean)).size;
+          const attHours = docAtt.reduce((acc, a) => acc + (Number(a.hours) || 0), 0);
           return `
-            <tr>
+            <tr class="hover:bg-slate-50/70">
               <td class="py-3 px-4 text-xs font-bold text-slate-400">${idx + 1}</td>
               <td class="py-3 px-4 text-xs font-extrabold text-slate-800">${docName}</td>
               <td class="py-3 px-4 text-xs font-bold text-slate-700">${docSess.length}</td>
               <td class="py-3 px-4 text-xs font-extrabold text-sky-700">${formatCurrency(sRev)}</td>
               <td class="py-3 px-4 text-xs font-extrabold text-amber-700">${formatCurrency(sComm)}</td>
               <td class="py-3 px-4 text-xs font-extrabold text-emerald-700">${formatCurrency(sRev - sComm)}</td>
-              <td class="py-3 px-4 text-xs font-bold text-slate-700">0 يوم</td>
-              <td class="py-3 px-4 text-xs font-bold text-slate-700">0.0 ساعة</td>
+              <td class="py-3 px-4 text-xs font-extrabold text-slate-700">${attDays} يوم</td>
+              <td class="py-3 px-4 text-xs font-extrabold text-slate-700">${attHours.toFixed(1)} ساعة</td>
             </tr>
           `;
         }).join("");
@@ -2016,10 +2356,19 @@
       `).join("");
     }
 
-    function setBookingFilter(f) { currentBookingFilter = f; renderBookingsTable(); }
-    function handleAddBooking(e) {
+    function setBookingFilter(f) {
+      currentBookingFilter = f;
+      document.querySelectorAll(".bfilter-btn").forEach(btn => {
+        btn.className = "bfilter-btn px-3 py-1 rounded-lg text-slate-600";
+      });
+      const active = document.getElementById(`bfilter-${f}`);
+      if (active) active.className = "bfilter-btn px-3 py-1 rounded-lg bg-white text-sky-700 shadow-sm";
+      renderBookingsTable();
+    }
+
+    async function handleAddBooking(e) {
       e.preventDefault();
-      appState.bookings.unshift({
+      const booking = {
         id: "B-" + Date.now(),
         client: document.getElementById("book-client").value.trim(),
         phone: document.getElementById("book-phone").value.trim(),
@@ -2029,28 +2378,128 @@
         doctor: document.getElementById("book-doctor").value,
         status: document.getElementById("book-status").value,
         notes: document.getElementById("book-notes").value.trim()
-      });
+      };
+      appState.bookings.unshift(booking);
       saveLocalState();
+      updateBookingBadge();
       renderBookingsTable();
+      await pushToGoogleSheets("addBooking", booking);
       document.getElementById("booking-form").reset();
-      showToast("تم إضافة الحجز", "success");
+      const dEl = document.getElementById("book-date");
+      if (dEl) dEl.value = getTodayISO();
+      showToast("تم إضافة الحجز بنجاح!", "success");
+    }
+
+    function toggleBookingStatus(bookingId) {
+      const b = appState.bookings.find(item => item.id === bookingId);
+      if (!b) return;
+      b.status = b.status === "مؤكد" ? "في الانتظار" : "مؤكد";
+      saveLocalState();
+      updateBookingBadge();
+      renderBookingsTable();
+      showToast(`تم تغيير حالة حجز (${b.client}) إلى: ${b.status}`, "success");
+    }
+
+    function convertBookingToInvoice(bookingId) {
+      const b = appState.bookings.find(item => item.id === bookingId);
+      if (!b) return;
+      b.status = "تمت الجلسة";
+      saveLocalState();
+      updateBookingBadge();
+
+      switchTab("sessions");
+      setPosSubTab("new");
+
+      const dateInput = document.getElementById("sess-date");
+      const clientInput = document.getElementById("sess-client");
+      const phoneInput = document.getElementById("sess-phone");
+      const doctorInput = document.getElementById("sess-doctor");
+      const serviceInput = document.getElementById("sess-service");
+      const notesInput = document.getElementById("sess-notes");
+
+      if (dateInput) dateInput.value = getTodayISO();
+      if (clientInput) clientInput.value = b.client || "";
+      if (phoneInput) phoneInput.value = b.phone || "";
+      if (doctorInput) doctorInput.value = b.doctor || "";
+      if (serviceInput) {
+        serviceInput.value = b.service || "";
+        onSessionServiceChange();
+      }
+      if (notesInput) {
+        notesInput.value = b.notes ? `${b.notes} (محول من حجز)` : `محول من حجز بتاريخ ${b.date || ""}`;
+      }
+      recalculateSessionPreview();
+      showToast(`تم نقل بيانات (${b.client}) لعمل الفاتورة الكاملة`, "success");
+    }
+
+    function deleteBooking(bookingId) {
+      appState.bookings = appState.bookings.filter(item => item.id !== bookingId);
+      saveLocalState();
+      updateBookingBadge();
+      renderBookingsTable();
+      showToast("تم حذف الحجز", "success");
+    }
+
+    function updateBookingBadge() {
+      const todayStr = getTodayISO();
+      const upcomingCount = appState.bookings.filter(b => b.date >= todayStr && b.status !== "تمت الجلسة").length;
+      const badgeBook = document.getElementById("badge-upcoming-bookings");
+      if (badgeBook) badgeBook.textContent = String(upcomingCount);
     }
 
     function renderBookingsTable() {
       const tbody = document.getElementById("bookings-tbody");
       if (!tbody) return;
-      tbody.innerHTML = appState.bookings.map(b => `
-        <tr>
-          <td class="py-3 px-4 text-xs font-bold">${b.date} • ${b.time}</td>
-          <td class="py-3 px-4 text-xs font-extrabold">${b.client}</td>
-          <td class="py-3 px-4 text-xs">${b.phone}</td>
-          <td class="py-3 px-4 text-xs font-bold">${b.service}</td>
-          <td class="py-3 px-4 text-xs font-bold">${b.doctor}</td>
-          <td class="py-3 px-4 text-xs font-bold">${b.status}</td>
-          <td class="py-3 px-4 text-xs text-slate-500">${b.notes || "-"}</td>
-          <td class="py-3 px-4 text-xs text-slate-400">-</td>
-        </tr>
-      `).join("");
+      const q = (document.getElementById("book-search")?.value || "").trim().toLowerCase();
+      const todayStr = getTodayISO();
+
+      const filtered = appState.bookings.filter(b => {
+        if (currentBookingFilter === "today" && b.date !== todayStr) return false;
+        if (currentBookingFilter === "upcoming" && b.date < todayStr) return false;
+        if (currentBookingFilter === "pending" && b.status !== "في الانتظار") return false;
+        if (q) {
+          const hay = `${b.client || ""} ${b.phone || ""} ${b.service || ""} ${b.doctor || ""}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-xs font-bold text-slate-400">لا توجد حجوزات مسجلة حالياً</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(b => {
+        const isConfirmed = b.status === "مؤكد";
+        const isCompleted = b.status === "تمت الجلسة";
+        const statusBtn = isCompleted
+          ? `<span class="px-3 py-1 rounded-full text-[11px] font-extrabold bg-sky-50 text-sky-700 border border-sky-200">تمت الجلسة</span>`
+          : `<button type="button" onclick="toggleBookingStatus('${b.id}')" title="اضغط لتبديل الحالة بين مؤكد وفي الانتظار" class="px-3 py-1 rounded-full text-[11px] font-extrabold border transition cursor-pointer ${
+              isConfirmed
+                ? "bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border-emerald-300"
+                : "bg-amber-50 hover:bg-amber-100 text-amber-800 border-amber-300"
+            }">${b.status || "في الانتظار"} ⇄</button>`;
+
+        const invoiceBtn = !isCompleted
+          ? `<button type="button" onclick="convertBookingToInvoice('${b.id}')" class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-[11px] font-extrabold shadow-2xs transition">تحويل لفاتورة</button>`
+          : `<span class="text-[11px] font-bold text-slate-400">تم الإصدار</span>`;
+
+        return `
+          <tr class="hover:bg-slate-50/70">
+            <td class="py-3 px-4 text-xs font-bold text-slate-700 whitespace-nowrap">${b.date || "-"} • ${b.time || ""}</td>
+            <td class="py-3 px-4 text-xs font-extrabold text-slate-900">${b.client || "-"}</td>
+            <td class="py-3 px-4 text-xs font-bold text-slate-600" dir="ltr">${b.phone || "-"}</td>
+            <td class="py-3 px-4 text-xs font-bold text-slate-800">${b.service || "-"}</td>
+            <td class="py-3 px-4 text-xs font-bold text-slate-700">${b.doctor || "-"}</td>
+            <td class="py-3 px-4 whitespace-nowrap">${statusBtn}</td>
+            <td class="py-3 px-4 text-xs text-slate-500">${b.notes || "-"}</td>
+            <td class="py-3 px-4 whitespace-nowrap flex items-center gap-1.5">
+              ${invoiceBtn}
+              <button type="button" onclick="deleteBooking('${b.id}')" title="حذف الحجز" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-[11px] font-bold">✕</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
     }
 
     function updateAttDayName() {
@@ -2062,26 +2511,67 @@
       }
     }
 
-    function handleQuickCheckIn() {
-      const doc = document.getElementById("att-doctor")?.value;
-      if (!doc) { showToast("اختر الدكتور أولاً", "error"); return; }
-      const now = new Date();
-      const inTime = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
-      appState.attendance.unshift({ id: "A-" + Date.now(), date: getTodayISO(), day: ARABIC_DAYS[now.getDay()], doctor: doc, inTime, outTime: "", hours: 0 });
-      saveLocalState();
-      renderAttendance();
-      showToast(`تم تسجيل حضور ${doc}`, "success");
+    function computeShiftHours(inTimeStr, outTimeStr) {
+      if (!inTimeStr || !outTimeStr) return 0;
+      const [inH, inM] = inTimeStr.split(":").map(Number);
+      const [outH, outM] = outTimeStr.split(":").map(Number);
+      if ([inH, inM, outH, outM].some(isNaN)) return 0;
+      let startMins = inH * 60 + inM;
+      let endMins = outH * 60 + outM;
+      if (endMins < startMins) endMins += 24 * 60;
+      return Math.round(((endMins - startMins) / 60) * 100) / 100;
     }
 
-    function handleManualShiftSave() { handleQuickCheckIn(); }
-    function handleCheckOut(id) {
-      const rec = appState.attendance.find(a => a.id === id);
-      if (!rec) return;
+    function getCurrentHHMM() {
       const now = new Date();
-      rec.outTime = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
-      rec.hours = 4;
+      return `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+    }
+
+    async function handleQuickCheckIn() {
+      const doc = document.getElementById("att-doctor")?.value;
+      if (!doc) { showToast("اختر الدكتور أولاً", "error"); return; }
+      const date = document.getElementById("att-date")?.value || getTodayISO();
+      const day = document.getElementById("att-day-name")?.value || ARABIC_DAYS[new Date().getDay()];
+      const inTime = document.getElementById("att-in-time")?.value || getCurrentHHMM();
+      const rec = { id: "A-" + Date.now(), date, day, doctor: doc, inTime, outTime: "", hours: 0, status: "متواجد بالعيادة" };
+      appState.attendance.unshift(rec);
       saveLocalState();
       renderAttendance();
+      renderDashboard();
+      await pushToGoogleSheets("checkIn", rec);
+      showToast(`تم تسجيل حضور ${doc} الساعة ${inTime}`, "success");
+    }
+
+    async function handleManualShiftSave() {
+      const doc = document.getElementById("att-doctor")?.value;
+      if (!doc) { showToast("اختر الدكتور أولاً", "error"); return; }
+      const date = document.getElementById("att-date")?.value || getTodayISO();
+      const day = document.getElementById("att-day-name")?.value || ARABIC_DAYS[new Date().getDay()];
+      const inTime = document.getElementById("att-in-time")?.value || getCurrentHHMM();
+      const outTime = document.getElementById("att-out-time")?.value || "";
+      const hours = outTime ? computeShiftHours(inTime, outTime) : 0;
+      const status = outTime ? "تم الانصراف" : "متواجد بالعيادة";
+      const rec = { id: "A-" + Date.now(), date, day, doctor: doc, inTime, outTime, hours, status };
+      appState.attendance.unshift(rec);
+      saveLocalState();
+      renderAttendance();
+      renderDashboard();
+      await pushToGoogleSheets("checkIn", rec);
+      showToast(`تم حفظ وردية ${doc} (${hours} ساعة)`, "success");
+    }
+
+    async function handleCheckOut(id) {
+      const rec = appState.attendance.find(a => a.id === id);
+      if (!rec) return;
+      const outTime = getCurrentHHMM();
+      rec.outTime = outTime;
+      rec.hours = computeShiftHours(rec.inTime, outTime);
+      rec.status = "تم الانصراف";
+      saveLocalState();
+      renderAttendance();
+      renderDashboard();
+      await pushToGoogleSheets("checkOut", { doctor: rec.doctor, outTime, hours: rec.hours });
+      showToast(`تم تسجيل انصراف ${rec.doctor} (${rec.hours} ساعة)`, "success");
     }
 
     function renderAttendance() {
@@ -2105,9 +2595,9 @@
             <td class="py-3 px-4 text-xs font-extrabold">${a.doctor}</td>
             <td class="py-3 px-4 text-xs">${a.inTime}</td>
             <td class="py-3 px-4 text-xs">${a.outTime || "-"}</td>
-            <td class="py-3 px-4 text-xs">${a.hours}</td>
+            <td class="py-3 px-4 text-xs font-bold text-sky-700">${Number(a.hours || 0).toFixed(1)}</td>
             <td class="py-3 px-4 text-xs">${a.outTime ? "منصرف" : "متواجد"}</td>
-            <td class="py-3 px-4 text-xs">-</td>
+            <td class="py-3 px-4 text-xs">${!a.outTime ? `<button onclick="handleCheckOut('${a.id}')" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 text-xs font-extrabold">انصراف</button>` : "-"}</td>
           </tr>
         `).join("");
       }
@@ -2116,7 +2606,29 @@
     function renderAttendanceSummary() {
       const c = document.getElementById("att-monthly-cards");
       if (!c) return;
-      c.innerHTML = DOCTORS.map(d => `<div class="p-3 rounded-xl border border-slate-200 text-xs font-bold">${d}</div>`).join("");
+      const monthVal = document.getElementById("att-summary-month")?.value || "";
+      const monthRecords = monthVal
+        ? appState.attendance.filter(a => String(a.date || "").startsWith(monthVal))
+        : appState.attendance;
+
+      c.innerHTML = DOCTORS.map(doc => {
+        const recs = monthRecords.filter(a => a.doctor === doc);
+        const daysCount = new Set(recs.map(a => a.date).filter(Boolean)).size;
+        const totalHours = recs.reduce((acc, a) => acc + (Number(a.hours) || 0), 0);
+        const hourlyPay = totalHours * 50;
+        return `
+          <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/60 flex items-center justify-between">
+            <div>
+              <p class="text-xs font-extrabold text-slate-800">${doc}</p>
+              <p class="text-[11px] font-bold text-slate-500 mt-0.5">${daysCount} يوم حضور • أجر الساعات: <span class="text-emerald-700 font-extrabold">${formatCurrency(hourlyPay)}</span></p>
+            </div>
+            <div class="text-left">
+              <span class="text-sm font-extrabold text-sky-700">${totalHours.toFixed(1)}</span>
+              <span class="text-[11px] font-bold text-slate-400 block">ساعة</span>
+            </div>
+          </div>
+        `;
+      }).join("");
     }
 
     function handleAddExpense(e) {
@@ -2246,12 +2758,6 @@
     function handleAddService(e) { e.preventDefault(); showToast("تم حفظ الخدمة", "success"); }
     function toggleDoctorCustomServicesRates() { document.getElementById("new-doc-custom-rates-box")?.classList.toggle("hidden"); }
     function handleAddDoctor(e) { e.preventDefault(); showToast("تم إضافة الدكتور", "success"); }
-    function handleDoctorGeoAttendance() { showToast("تم تسجيل البصمة", "success"); }
-    function openGoogleMapsPickerModal() { document.getElementById("gmaps-picker-modal")?.classList.remove("hidden"); }
-    function closeGoogleMapsPickerModal() { document.getElementById("gmaps-picker-modal")?.classList.add("hidden"); }
-    function detectCurrentClinicLocationDirect() { showToast("تم التقاط الموقع", "success"); }
-    function saveDirectClinicLocation() { showToast("تم حفظ اللوكيشن", "success"); }
-    function syncDirectClinicLocationInputs() {}
     function toggleCommissionMatrixBox() { document.getElementById("commission-matrix-box")?.classList.toggle("hidden"); }
     function openChangePasswordModal() { document.getElementById("change-password-modal")?.classList.remove("hidden"); }
     function closeChangePasswordModal() { document.getElementById("change-password-modal")?.classList.add("hidden"); }
@@ -2262,12 +2768,14 @@
     }
 
     function refreshAllViews() {
+      updateBookingBadge();
       renderSessionsTable();
       renderServicesCatalog();
       renderDashboard();
       renderBookingsTable();
       renderAttendance();
       renderExpenses();
+      syncDirectClinicLocationInputs();
       if (currentUser && currentUser.role === "doctor") renderDoctorPortal();
       if (currentUser && currentUser.role === "admin") renderUsersTable();
     }
@@ -2275,6 +2783,7 @@
     window.addEventListener("DOMContentLoaded", () => {
       syncCustomDoctorsAndServices();
       populateSelectOptions();
+      syncDirectClinicLocationInputs();
       updateClock();
       setInterval(updateClock, 30000);
       const today = getTodayISO();
@@ -2282,6 +2791,8 @@
         const el = document.getElementById(id);
         if (el) el.value = today;
       });
+      const monthInput = document.getElementById("att-summary-month");
+      if (monthInput) monthInput.value = today.slice(0, 7);
       updateAttDayName();
       setDashboardPreset("today");
       recalculateSessionPreview();
